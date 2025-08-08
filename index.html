@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen de JavaScript</title>
+    <style>
+        /* Estilos Generales "Black Modern" */
+        :root {
+            --bg-color: #0d1117;
+            --container-bg: rgba(22, 27, 34, 0.75);
+            --border-color: #30363d;
+            --primary-text-color: #e6edf3;
+            --secondary-text-color: #7d8590;
+            --accent-color: #2f81f7;
+            --success-color: #3fb950;
+            --danger-color: #f85149;
+            --warning-color: #f7a239;
+            --success-bg: rgba(63, 185, 80, 0.15);
+            --danger-bg: rgba(248, 81, 73, 0.15);
+            --hover-bg: rgba(139, 148, 158, 0.1);
+            --button-light-bg: #f0f6fc;
+            --button-light-text: #0d1117;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 8px rgba(47, 129, 247, 0.4); }
+            50% { box-shadow: 0 0 16px rgba(47, 129, 247, 0.8); }
+            100% { box-shadow: 0 0 8px rgba(47, 129, 247, 0.4); }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(ellipse at top, rgba(47, 129, 247, 0.2) 0%, transparent 50%),
+                              radial-gradient(ellipse at bottom, rgba(63, 185, 80, 0.2) 0%, transparent 50%);
+            color: var(--primary-text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: var(--container-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+
+        /* Encabezado del Examen */
+        .quiz-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        #total-timer {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: var(--primary-text-color);
+            background-color: var(--accent-color);
+            padding: 5px 15px;
+            border-radius: 8px;
+            animation: pulse 2s infinite ease-in-out;
+        }
+        
+        #streak-counter {
+            color: var(--secondary-text-color);
+            font-weight: 500;
+            font-size: 1.1em;
+        }
+
+        .ayudas-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .ayuda-btn {
+            background-color: var(--border-color);
+            color: var(--primary-text-color);
+            border: 1px solid var(--secondary-text-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            flex-grow: 1;
+        }
+
+        .ayuda-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: var(--accent-color);
+        }
+
+        .ayuda-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        #like-btn {
+            background-color: #c91ad4;
+            border-color: #c91ad4;
+        }
+        #like-btn:hover:not(:disabled) {
+            background-color: #a114a9;
+        }
+
+        /* Cuerpo del Examen */
+        .quiz-body {
+            padding: 30px 25px;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        #question-number {
+            color: var(--secondary-text-color);
+            font-size: 0.9em;
+        }
+        
+        #question-timer {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--warning-color);
+        }
+
+        #question-text {
+            font-size: 1.6em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            width: 100%;
+            text-align: left;
+            font-size: 1.1em;
+            color: var(--primary-text-color);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .option-btn:hover:not(.disabled) {
+            background-color: var(--hover-bg);
+            border-color: var(--secondary-text-color);
+        }
+        
+        .option-btn.disabled, .option-btn.answered {
+            cursor: default;
+            pointer-events: none;
+        }
+        
+        .option-btn.correct { background-color: var(--success-bg); border-color: var(--success-color); color: var(--success-color); font-weight: bold; }
+        .option-btn.incorrect { background-color: var(--danger-bg); border-color: var(--danger-color); color: var(--danger-color); font-weight: bold; }
+        .option-btn.hidden { display: none; }
+
+        #feedback { margin-top: 25px; font-size: 1.2em; font-weight: bold; padding: 15px; border-radius: 8px; text-align: center; }
+        #feedback.correct { background-color: var(--success-bg); color: var(--success-color); }
+        #feedback.incorrect { background-color: var(--danger-bg); color: var(--danger-color); }
+
+        /* Resultados */
+        .results-container { padding: 40px; text-align: center; }
+        #result-image { max-width: 200px; margin-bottom: 20px; }
+        #result-title { font-size: 2.5em; font-weight: bold; }
+        #score-text { font-size: 1.5em; margin: 10px 0; color: var(--secondary-text-color); }
+        #random-code { background-color: var(--bg-color); border: 1px solid var(--border-color); color: var(--primary-text-color); padding: 10px 20px; font-family: 'Courier New', monospace; font-size: 1.5em; border-radius: 8px; display: inline-block; margin: 20px 0; letter-spacing: 3px; }
+        #whatsapp-btn { background-color: #25D366; color: white; border: none; padding: 15px 30px; font-size: 1.2em; font-weight: bold; border-radius: 50px; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; transition: transform 0.3s; }
+        #whatsapp-btn:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- Encabezado del Examen -->
+        <div class="quiz-header">
+            <div class="header-top">
+                <span id="streak-counter">Racha de aciertos: 0 🔥</span>
+                <div id="total-timer">07:30</div>
+            </div>
+            <div class="ayudas-container">
+                <button id="fifty-fifty-btn" class="ayuda-btn">Ayuda 50/50 💣</button>
+                <button id="correct-answer-btn" class="ayuda-btn">Respuesta Correcta ✅</button>
+                <button id="retry-btn" class="ayuda-btn">Reintentar 🔄</button>
+                <button id="more-time-btn" class="ayuda-btn">Más Tiempo ⏱️</button>
+                <button id="like-btn" class="ayuda-btn">Dame Like para un Regalo 🎁</button>
+            </div>
+        </div>
+
+        <!-- Cuerpo del Examen (Preguntas) -->
+        <div class="quiz-body" id="quiz-body">
+            <div class="question-header">
+                <h2 id="question-number"></h2>
+                <div id="question-timer">15</div>
+            </div>
+            <div id="question-container">
+                <p id="question-text"></p>
+            </div>
+            <div id="options-container" class="options-container"></div>
+            <div id="feedback" style="display:none;"></div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div class="results-container" id="results-container" style="display:none;">
+            <img id="result-image" src="" alt="Resultado">
+            <h1 id="result-title"></h1>
+            <p id="score-text"></p>
+            <p>Tu código de finalización es:</p>
+            <div id="random-code"></div>
+            <p>¡Envía una captura a tu profe!</p>
+            <a id="whatsapp-btn" href="#" target="_blank">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 448 512" fill="white"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.8 0-67.6-9.5-97.8-26.7l-7.1-4.2-73.3 19.3 19.7-71.8-4.7-7.4c-18.8-29.8-28.6-63.6-28.6-98.7 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg>
+                Enviar a WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { question: "¿Cómo se declara una variable en JavaScript que puede cambiar de valor?", options: [{ text: "const", correct: false }, { text: "let", correct: true }, { text: "var", correct: false }, { text: "static", correct: false }] }, { question: "¿Cuál es el operador para la igualdad estricta (mismo valor y tipo)?", options: [{ text: "==", correct: false }, { text: "===", correct: true }, { text: "=", correct: false }, { text: "!=", correct: false }] }, { question: "¿Cómo se escribe un comentario de una sola línea en JavaScript?", options: [{ text: "<!-- comentario -->", correct: false }, { text: "/* comentario */", correct: false }, { text: "// comentario", correct: true }, { text: "# comentario", correct: false }] }, { question: "La función para mostrar una ventana de alerta en el navegador es...", options: [{ text: "console.log()", correct: false }, { text: "prompt()", correct: false }, { text: "alert()", correct: true }, { text: "confirm()", correct: false }] }, { question: "¿Qué método se usa para seleccionar un elemento HTML por su 'id'?", options: [{ text: "querySelector()", correct: false }, { text: "getElementsByClassName()", correct: false }, { text: "getElementById()", correct: true }, { text: "select()", correct: false }] }, { question: "¿Cuál de estos es un tipo de dato booleano?", options: [{ text: "'true'", correct: false }, { text: "0", correct: false }, { text: "true", correct: true }, { text: "null", correct: false }] }, { question: "¿Cómo se define una función en JavaScript?", options: [{ text: "function: miFuncion() {}", correct: false }, { text: "def miFuncion() {}", correct: false }, { text: "function miFuncion() {}", correct: true }, { text: "create function miFuncion() {}", correct: false }] }, { question: "¿Qué operador se usa para concatenar (unir) cadenas de texto?", options: [{ text: "&", correct: false }, { text: "+", correct: true }, { text: "&&", correct: false }, { text: ".", correct: false }] }, { question: "¿Cómo se crea un array (lista) vacío?", options: [{ text: "let miArray = {};", correct: false }, { text: "let miArray = ();", correct: false }, { text: "let miArray = [];", correct: true }, { text: "let miArray = new Array;", correct: false }] }, { question: "En un array `let frutas = ['manzana', 'banana', 'uva']`, ¿cómo accedes a 'banana'?", options: [{ text: "frutas[0]", correct: false }, { text: "frutas(1)", correct: false }, { text: "frutas[1]", correct: true }, { text: "frutas.get(1)", correct: false }] }, { question: "¿Qué hace el operador `%` (módulo)?", options: [{ text: "Calcula el porcentaje", correct: false }, { text: "Devuelve el resto de una división", correct: true }, { text: "Eleva un número a una potencia", correct: false }, { text: "Divide dos números", correct: false }] }, { question: "¿Cuál es la sintaxis correcta para un bucle 'for'?", options: [{ text: "for (i = 0; i < 5; i++)", correct: true }, { text: "for (i < 5; i++)", correct: false }, { text: "for i = 1 to 5", correct: false }, { text: "loop (i=0; i<5)", correct: false }] }, { question: "¿Qué palabra clave se usa para devolver un valor desde una función?", options: [{ text: "send", correct: false }, { text: "value", correct: false }, { text: "return", correct: true }, { text: "exit", correct: false }] }, { question: "¿Cómo se crea un objeto literal en JavaScript?", options: [{ text: "let obj = [];", correct: false }, { text: "let obj = <>;", correct: false }, { text: "let obj = {};", correct: true }, { text: "let obj = new Object[];", correct: false }] }, { question: "¿Qué método convierte un string a un número entero?", options: [{ text: "parseFloat()", correct: false }, { text: "parseInt()", correct: true }, { text: "Number()", correct: false }, { text: "toString()", correct: false }] }, { question: "¿Qué hace la propiedad `length` en un array?", options: [{ text: "Devuelve el último elemento", correct: false }, { text: "Devuelve el número de elementos", correct: true }, { text: "Añade un elemento", correct: false }, { text: "Elimina el último elemento", correct: false }] }, { question: "¿Cuál es el resultado de `'5' + 3`?", options: [{ text: "8", correct: false }, { text: "'53'", correct: true }, { text: "Error", correct: false }, { text: "NaN", correct: false }] }, { question: "¿Y el resultado de `5 + 3 + '2'`?", options: [{ text: "'532'", correct: false }, { text: "10", correct: false }, { text: "Error", correct: false }, { text: "'82'", correct: true }] }, { question: "Para añadir un evento de clic a un botón en JavaScript, se puede usar...", options: [{ text: "button.on('click', miFuncion);", correct: false }, { text: "button.addEventListener('click', miFuncion);", correct: true }, { text: "button.click(miFuncion);", correct: false }, { text: "button.attachEvent('onclick', miFuncion);", correct: false }] }, { question: "¿Qué valor representa la ausencia intencional de un valor de objeto?", options: [{ text: "undefined", correct: false }, { text: "0", correct: false }, { text: "NaN", correct: false }, { text: "null", correct: true }] }, { question: "¿Cómo se escribe una condición `if`?", options: [{ text: "if (i == 5)", correct: true }, { text: "if i = 5 then", correct: false }, { text: "if i == 5 then", correct: false }, { text: "if: i==5", correct: false }] }, { question: "¿Qué operador lógico significa 'Y' (ambas condiciones deben ser verdaderas)?", options: [{ text: "||", correct: false }, { text: "OR", correct: false }, { text: "&&", correct: true }, { text: "AND", correct: false }] }, { question: "¿Qué operador lógico significa 'O' (al menos una condición debe ser verdadera)?", options: [{ text: "||", correct: true }, { text: "OR", correct: false }, { text: "&&", correct: false }, { text: "&", correct: false }] }, { question: "¿Cómo se llama al proceso de encontrar y corregir errores en el código?", options: [{ text: "Compiling (Compilar)", correct: false }, { text: "Debugging (Depurar)", correct: true }, { text: "Linking (Enlazar)", correct: false }, { text: "Parsing (Analizar)", correct: false }] }, { question: "¿Qué método de array se usa para añadir un elemento al final?", options: [{ text: "array.add()", correct: false }, { text: "array.push()", correct: true }, { text: "array.pop()", correct: false }, { text: "array.unshift()", correct: false }] }, { question: "¿Y para eliminar el último elemento de un array?", options: [{ text: "array.shift()", correct: false }, { text: "array.removeLast()", correct: false }, { text: "array.push()", correct: false }, { text: "array.pop()", correct: true }] }, { question: "¿Dónde se debe enlazar el archivo JavaScript en el HTML para una carga óptima?", options: [{ text: "Dentro de la etiqueta <head>", correct: false }, { text: "Justo antes de cerrar la etiqueta </body>", correct: true }, { text: "Al principio de la etiqueta <body>", correct: false }, { text: "No importa el lugar", correct: false }] }, { question: "El objeto `Math.random()` devuelve...", options: [{ text: "Un número entero aleatorio entre 0 y 1", correct: false }, { text: "Un número aleatorio entre 0 (inclusive) y 1 (exclusive)", correct: true }, { text: "Siempre devuelve 0.5", correct: false }, { text: "Un número aleatorio entre 1 y 10", correct: false }] }, { question: "¿Cómo se cambia el contenido de texto de un elemento HTML con `id='demo'`?", options: [{ text: "demo.content = 'Hola';", correct: false }, { text: "demo.value = 'Hola';", correct: false }, { text: "document.getElementById('demo').innerHTML = 'Hola';", correct: true }, { text: "document.select('#demo').text = 'Hola';", correct: false }] }, { question: "¿Cuál es la forma correcta de declarar una constante que no puede ser reasignada?", options: [{ text: "let PI = 3.14;", correct: false }, { text: "var PI = 3.14;", correct: false }, { text: "const PI = 3.14;", correct: true }, { text: "static PI = 3.14;", correct: false }] }
+        ];
+
+        // --- DOM Elements ---
+        const quizBody = document.getElementById('quiz-body');
+        const resultsContainer = document.getElementById('results-container');
+        const questionNumberEl = document.getElementById('question-number');
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackEl = document.getElementById('feedback');
+        const streakCounterEl = document.getElementById('streak-counter');
+        const totalTimerEl = document.getElementById('total-timer');
+        const questionTimerEl = document.getElementById('question-timer');
+        
+        // Help Buttons
+        const fiftyFiftyBtn = document.getElementById('fifty-fifty-btn');
+        const correctAnswerBtn = document.getElementById('correct-answer-btn');
+        const retryBtn = document.getElementById('retry-btn');
+        const moreTimeBtn = document.getElementById('more-time-btn');
+        const likeBtn = document.getElementById('like-btn');
+
+        // --- State Variables ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let correctAnswerCounter = 0;
+        let totalTime;
+        let questionTime;
+        let totalTimerInterval, questionTimerInterval;
+        
+        // Help Uses
+        let fiftyFiftyUses = 2;
+        let correctAnswerUses = 2;
+        let retryUses = 1;
+        let moreTimeUses = 3;
+        let likeButtonClicked = false;
+
+        // --- Functions ---
+        
+        function startQuiz() {
+            questions.sort(() => Math.random() - 0.5);
+            totalTime = questions.length * 15;
+            startTotalTimer();
+            showQuestion();
+        }
+
+        function showQuestion(isRetry = false) {
+            resetState();
+            if (currentQuestionIndex >= questions.length) {
+                endQuiz();
+                return;
+            }
+
+            const currentQuestion = questions[currentQuestionIndex];
+            questionNumberEl.innerText = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            questionTextEl.innerText = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.innerText = option.text;
+                button.classList.add('option-btn');
+                if (option.correct) button.dataset.correct = true;
+                button.addEventListener('click', () => selectAnswer(button));
+                optionsContainer.appendChild(button);
+            });
+            
+            if (!isRetry) {
+                startQuestionTimer();
+            } else {
+                questionTime = 15;
+                updateQuestionTimerDisplay();
+                startQuestionTimer();
+            }
+        }
+
+        function selectAnswer(selectedBtn) {
+            clearInterval(questionTimerInterval);
+            const isCorrect = selectedBtn.dataset.correct === 'true';
+
+            Array.from(optionsContainer.children).forEach(button => button.classList.add('answered'));
+
+            if (isCorrect) {
+                score++;
+                streak++;
+                correctAnswerCounter++;
+                selectedBtn.classList.add('correct');
+                feedbackEl.textContent = '¡Correcto!';
+                feedbackEl.className = 'correct';
+                if (correctAnswerCounter % 5 === 0) {
+                    retryUses = 1; // Renew retry
+                }
+            } else {
+                streak = 0;
+                selectedBtn.classList.add('incorrect');
+                feedbackEl.textContent = 'Incorrecto.';
+                feedbackEl.className = 'incorrect';
+                const correctButton = Array.from(optionsContainer.children).find(btn => btn.dataset.correct);
+                if (correctButton) correctButton.classList.add('correct');
+                retryBtn.disabled = retryUses <= 0; // Enable retry button only on incorrect
+            }
+
+            feedbackEl.style.display = 'block';
+            streakCounterEl.innerText = `Racha de aciertos: ${streak} 🔥`;
+            updateHelpButtonsUI();
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showQuestion();
+            }, 2000);
+        }
+
+        function resetState() {
+            feedbackEl.style.display = 'none';
+            retryBtn.disabled = true; // Disabled by default
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+            updateHelpButtonsUI();
+        }
+
+        function updateHelpButtonsUI() {
+            fiftyFiftyBtn.textContent = `Ayuda 50/50 💣 (${fiftyFiftyUses})`;
+            correctAnswerBtn.textContent = `Respuesta Correcta ✅ (${correctAnswerUses})`;
+            retryBtn.textContent = `Reintentar 🔄 (${retryUses})`;
+            moreTimeBtn.textContent = `Más Tiempo ⏱️ (${moreTimeUses})`;
+            
+            fiftyFiftyBtn.disabled = fiftyFiftyUses <= 0;
+            correctAnswerBtn.disabled = correctAnswerUses <= 0;
+            moreTimeBtn.disabled = moreTimeUses <= 0;
+            likeBtn.disabled = likeButtonClicked;
+        }
+
+        // --- Timers ---
+        function startTotalTimer() {
+            totalTimerInterval = setInterval(() => {
+                totalTime--;
+                updateTotalTimerDisplay();
+                if (totalTime <= 0) endQuiz();
+            }, 1000);
+        }
+
+        function startQuestionTimer() {
+            questionTime = 15;
+            updateQuestionTimerDisplay();
+            questionTimerInterval = setInterval(() => {
+                questionTime--;
+                updateQuestionTimerDisplay();
+                if (questionTime <= 0) {
+                    timeUp();
+                }
+            }, 1000);
+        }
+
+        function timeUp() {
+            clearInterval(questionTimerInterval);
+            feedbackEl.textContent = "¡Se acabó el tiempo!";
+            feedbackEl.className = 'incorrect';
+            feedbackEl.style.display = 'block';
+            const correctButton = Array.from(optionsContainer.children).find(btn => btn.dataset.correct);
+            if (correctButton) correctButton.classList.add('correct');
+            Array.from(optionsContainer.children).forEach(button => button.classList.add('answered'));
+            
+            setTimeout(() => {
+                currentQuestionIndex++;
+                showQuestion();
+            }, 2000);
+        }
+
+        function updateTotalTimerDisplay() {
+            const minutes = Math.floor(totalTime / 60).toString().padStart(2, '0');
+            const seconds = (totalTime % 60).toString().padStart(2, '0');
+            totalTimerEl.textContent = `${minutes}:${seconds}`;
+        }
+        
+        function updateQuestionTimerDisplay() {
+            questionTimerEl.textContent = questionTime;
+        }
+
+        // --- Help Button Listeners ---
+        fiftyFiftyBtn.addEventListener('click', () => {
+            if (fiftyFiftyUses > 0) {
+                fiftyFiftyUses--;
+                const optionButtons = Array.from(optionsContainer.children);
+                const incorrectOptions = optionButtons.filter(btn => !btn.dataset.correct);
+                incorrectOptions.sort(() => Math.random() - 0.5);
+                for (let i = 0; i < incorrectOptions.length / 2; i++) {
+                    incorrectOptions[i].classList.add('hidden');
+                }
+                updateHelpButtonsUI();
+            }
+        });
+
+        correctAnswerBtn.addEventListener('click', () => {
+            if (correctAnswerUses > 0) {
+                correctAnswerUses--;
+                const correctButton = Array.from(optionsContainer.children).find(btn => btn.dataset.correct === 'true');
+                selectAnswer(correctButton);
+                updateHelpButtonsUI();
+            }
+        });
+
+        retryBtn.addEventListener('click', () => {
+            if (retryUses > 0) {
+                retryUses--;
+                totalTime += 15; // Give back time
+                clearInterval(questionTimerInterval);
+                showQuestion(true); // Retry the same question
+            }
+        });
+
+        moreTimeBtn.addEventListener('click', () => {
+            if (moreTimeUses > 0) {
+                moreTimeUses--;
+                questionTime += 15;
+                totalTime += 15;
+                updateQuestionTimerDisplay();
+                updateTotalTimerDisplay();
+                updateHelpButtonsUI();
+            }
+        });
+        
+        likeBtn.addEventListener('click', () => {
+            if (!likeButtonClicked) {
+                likeButtonClicked = true;
+                correctAnswerUses++;
+                window.open('https://www.youtube.com/watch?v=sJ0swr2g-ik', '_blank');
+                updateHelpButtonsUI();
+            }
+        });
+
+        function generateRandomCode(length) {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let result = '';
+            for (let i = 0; i < length; i++) result += chars.charAt(Math.floor(Math.random() * chars.length));
+            return result;
+        }
+
+        function endQuiz() {
+            clearInterval(totalTimerInterval);
+            clearInterval(questionTimerInterval);
+            quizBody.style.display = 'none';
+            document.querySelector('.quiz-header').style.display = 'none';
+            resultsContainer.style.display = 'block';
+
+            const scorePercent = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+            const passingScore = 60;
+            const randomCode = generateRandomCode(7);
+
+            const resultImage = document.getElementById('result-image');
+            const resultTitle = document.getElementById('result-title');
+            const scoreText = document.getElementById('score-text');
+            const randomCodeEl = document.getElementById('random-code');
+            const whatsappBtn = document.getElementById('whatsapp-btn');
+            
+            scoreText.innerText = `Tu puntuación: ${score} de ${questions.length} (${scorePercent}%)`;
+            randomCodeEl.innerText = randomCode;
+
+            if (scorePercent >= passingScore) {
+                resultTitle.innerText = "¡Felicidades, has aprobado!";
+                resultTitle.style.color = 'var(--success-color)';
+                resultImage.src = 'https://i.imgur.com/6p8yDnt.png'; 
+                resultImage.alt = 'Aprobado';
+            } else {
+                resultTitle.innerText = "No te rindas, ¡sigue practicando!";
+                resultTitle.style.color = 'var(--danger-color)';
+                resultImage.src = 'https://i.imgur.com/lV2zV9B.png';
+                resultImage.alt = 'No Aprobado';
+            }
+            
+            const whatsappMessage = encodeURIComponent(`¡Hola profe! Terminé el examen de JavaScript. Mi resultado fue ${scorePercent}% y mi código es: ${randomCode}`);
+            whatsappBtn.href = `https://wa.me/5493816490060?text=${whatsappMessage}`;
+        }
+        
+        startQuiz();
+
+    </script>
+</body>
+</html>
